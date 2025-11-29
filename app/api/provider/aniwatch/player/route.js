@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { HiAnime } from 'aniwatch';
+import { ANIME } from "@consumet/extensions";
 
-const hianime = new HiAnime.Scraper();
+const zoro = new ANIME.Zoro();
 
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
@@ -31,8 +31,20 @@ export async function GET(req) {
 
   try {
     console.log(`Fetching episode sources for ID: ${cleanId} (original: ${id}), Server: ${server}, Category: ${category}`);
-    const data = await hianime.getEpisodeSources(cleanId, server, category); // category = type
-    return NextResponse.json(data);
+    
+    // Use consumet to fetch episode sources
+    const data = await zoro.fetchEpisodeSources(cleanId, server);
+    
+    // Map consumet response to expected format
+    const responseData = {
+      sources: data.sources,
+      tracks: data.subtitles,
+      intro: data.intro,
+      outro: data.outro,
+      title: "Episode" 
+    };
+
+    return NextResponse.json(responseData);
   } catch (error) {
     console.error("Failed to get episode sources:", error);
     return NextResponse.json({ error: "Failed to fetch episode sources" }, { status: 500 });
